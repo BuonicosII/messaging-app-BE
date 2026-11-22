@@ -1,6 +1,7 @@
 import { body, validationResult, check } from "express-validator";
 import asyncHandler from "express-async-handler";
 import bcryptjs from "bcryptjs";
+const { compare } = bcryptjs;
 import passport from "../passport.config.js";
 import upload from "../multer.config.js";
 import { Blob } from "buffer";
@@ -170,6 +171,54 @@ export const update_avatar = [
       } catch (err) {
         next(err);
       }
+    }
+  }),
+];
+
+export const update_password = [
+  passport.authenticate("jwt", { session: false }),
+  body("oldPassword")
+    .custom(async (value, { req }) => {
+      const match = await compare(value, req.user.password);
+      if (!match) {
+        return Promise.reject();
+      }
+    })
+    .withMessage("Old password doesn't match"),
+  body("password")
+    .trim()
+    .isLength({ min: 1 })
+    .escape()
+    .withMessage("Required password"),
+  body("passwordConfirm")
+    .custom((value, { req }) => {
+      return value === req.body.password;
+    })
+    .withMessage("Passwords don't match"),
+  asyncHandler(async (req, res, next) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      res.status(200).json(errors.array());
+    } else {
+      bcryptjs.hash(req.body.password, 10, async (err, hashedPassword) => {
+        if (err) {
+          return next(err);
+        } else {
+          try {
+            const user = await prisma.user.update({
+              where: {
+                id: req.user.id,
+              },
+              data: {
+                password: hashedPassword,
+              },
+            });
+            res.status(200).json(user);
+          } catch (err) {
+            return next(err);
+          }
+        }
+      });
     }
   }),
 ];

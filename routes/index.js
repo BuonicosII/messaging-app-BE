@@ -5,6 +5,7 @@ import {
   login_post,
   sign_up_post,
   update_avatar,
+  update_password,
   update_username,
 } from "../controllers/userController.js";
 import {
@@ -28,6 +29,7 @@ router.post("/users/signup", sign_up_post);
 router.post("/users/login", login_post);
 router.put("/users/username", update_username);
 router.post("/users/avatar", update_avatar);
+router.put("/users/password", update_password);
 
 //conversation routes
 router.post(
