@@ -16,12 +16,14 @@ datasource db {
 }
 
 model User {
-  id            String         @id @default(uuid())
-  username      String         @unique
-  password      String
-  avatar        String?
-  messages      Message[]
-  conversations Conversation[]
+  id                  String         @id @default(uuid())
+  username            String         @unique
+  password            String
+  avatar              String?
+  messages            Message[]
+  conversations       Conversation[]
+  sentFriendships     Friendship[]   @relation("User1Friendships")
+  receivedFriendships Friendship[]   @relation("User2Friendships")
 }
 
 model Conversation {
@@ -41,4 +43,15 @@ model Message {
   conversation   Conversation @relation(fields: [conversationId], references: [id])
   conversationId String
   attachement    String?
+}
+
+model Friendship {
+  id      String @id @default(uuid())
+  user1   User   @relation("User1Friendships", fields: [user1Id], references: [id])
+  user1Id String
+  user2   User   @relation("User2Friendships", fields: [user2Id], references: [id])
+  user2Id String
+  status  String
+
+  @@unique([user1Id, user2Id])
 }
