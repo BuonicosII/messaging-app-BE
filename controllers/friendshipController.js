@@ -19,18 +19,26 @@ export const send_friendship_req = [
       res.status(200).json(errors.array());
     } else {
       try {
-        const users = [req.user.id, req.body.user2_id].sort();
+        //check if there's a friendship coming from the other user
+        await prisma.friendship.findUniqueOrThrow({
+          where: {
+            user1Id_user2Id: {
+              user1Id: req.body.user2_id,
+              user2Id: req.user.id,
+            },
+          },
+        });
 
         const friendship_request = await prisma.friendship.create({
           data: {
             user1: {
               connect: {
-                id: users[0],
+                id: req.user.id,
               },
             },
             user2: {
               connect: {
-                id: users[1],
+                id: req.body.user2_id,
               },
             },
             status: "pending",
