@@ -58,3 +58,46 @@ export const send_friendship_req = [
     }
   }),
 ];
+
+export const accept_friendship_req = [
+  passport.authenticate("jwt", { session: false }),
+  body("friendship_id")
+    .notEmpty()
+    .withMessage("friendship_id required")
+    .isString()
+    .withMessage("friendship_id must be a string")
+    .trim()
+    .escape(),
+  asyncHandler(async (req, res, next) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      res.status(200).json(errors.array());
+    } else {
+      try {
+        const friendship = await prisma.friendship.findUnique({
+          where: {
+            id: req.body.friendship_id,
+          },
+        });
+
+        if (!friendship) {
+          throw new Error("Friendship does not exist");
+        } else if (friendship.status === "active") {
+          throw new Error("Request already accepted");
+        } else {
+          const updatedFriendship = await prisma.friendship.update({
+            where: {
+              id: req.body.friendship_id,
+            },
+            data: {
+              status: "active",
+            },
+          });
+          res.status(200).json(updatedFriendship);
+        }
+      } catch (err) {
+        return next(err);
+      }
+    }
+  }),
+];
