@@ -20,7 +20,7 @@ export const send_friendship_req = [
     } else {
       try {
         //check if there's a friendship coming from the other user
-        await prisma.friendship.findUniqueOrThrow({
+        const reverseFriendship = await prisma.friendship.findUnique({
           where: {
             user1Id_user2Id: {
               user1Id: req.body.user2_id,
@@ -29,21 +29,27 @@ export const send_friendship_req = [
           },
         });
 
-        const friendship_request = await prisma.friendship.create({
-          data: {
-            user1: {
-              connect: {
-                id: req.user.id,
+        if (reverseFriendship && reverseFriendship.status === "pending") {
+          throw new Error("Friendship request pending from other user");
+        } else if (reverseFriendship && reverseFriendship.status === "active") {
+          throw new Error("Friendship already exists");
+        } else {
+          const friendship_request = await prisma.friendship.create({
+            data: {
+              user1: {
+                connect: {
+                  id: req.user.id,
+                },
               },
-            },
-            user2: {
-              connect: {
-                id: req.body.user2_id,
+              user2: {
+                connect: {
+                  id: req.body.user2_id,
+                },
               },
+              status: "pending",
             },
-            status: "pending",
-          },
-        });
+          });
+        }
 
         res.status(200).json(friendship_request);
       } catch (err) {
