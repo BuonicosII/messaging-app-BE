@@ -128,3 +128,34 @@ export const get_incoming_pending_friendship = [
     }
   }),
 ];
+
+export const get_friendship = [
+  passport.authenticate("jwt", { session: false }),
+  asyncHandler(async (req, res, next) => {
+    try {
+      const friendships = await prisma.friendship.findMany({
+        where: {
+          OR: [
+            { status: "active", user2Id: req.user.id },
+            { user1Id: req.user.id },
+          ],
+        },
+        include: {
+          user1: {
+            omit: {
+              password: true,
+            },
+          },
+          user2: {
+            omit: {
+              password: true,
+            },
+          },
+        },
+      });
+      res.status(200).json(friendships);
+    } catch (err) {
+      return next(err);
+    }
+  }),
+];

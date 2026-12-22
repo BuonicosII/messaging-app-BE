@@ -21,6 +21,7 @@ import {
 } from "../controllers/messageController.js";
 import {
   accept_friendship_req,
+  get_friendship,
   get_incoming_pending_friendship,
   send_friendship_req,
 } from "../controllers/friendshipController.js";
@@ -63,5 +64,6 @@ router.get(
   "/friendships/get_pending_friendships",
   get_incoming_pending_friendship,
 );
+router.get("/friendships/get_friendships", get_friendship);
 
 export default router;
