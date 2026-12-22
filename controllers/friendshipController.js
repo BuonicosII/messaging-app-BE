@@ -12,7 +12,11 @@ export const send_friendship_req = [
     .isString()
     .withMessage("user2_id must be a string")
     .trim()
-    .escape(),
+    .escape()
+    .custom((value, { req }) => {
+      return value !== req.user.id;
+    })
+    .withMessage("User 1 must be different from User 2"),
   asyncHandler(async (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
@@ -49,9 +53,8 @@ export const send_friendship_req = [
               status: "pending",
             },
           });
+          res.status(200).json(friendship_request);
         }
-
-        res.status(200).json(friendship_request);
       } catch (err) {
         return next(err);
       }
@@ -98,6 +101,30 @@ export const accept_friendship_req = [
       } catch (err) {
         return next(err);
       }
+    }
+  }),
+];
+
+export const get_incoming_pending_friendship = [
+  passport.authenticate("jwt", { session: false }),
+  asyncHandler(async (req, res, next) => {
+    try {
+      const pendingIncomingFriendships = await prisma.friendship.findMany({
+        where: {
+          status: "pending",
+          user2Id: req.user.id,
+        },
+        include: {
+          user1: {
+            omit: {
+              password: true,
+            },
+          },
+        },
+      });
+      res.status(200).json(pendingIncomingFriendships);
+    } catch (err) {
+      return next(err);
     }
   }),
 ];

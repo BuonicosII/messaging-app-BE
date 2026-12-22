@@ -21,6 +21,7 @@ import {
 } from "../controllers/messageController.js";
 import {
   accept_friendship_req,
+  get_incoming_pending_friendship,
   send_friendship_req,
 } from "../controllers/friendshipController.js";
 const prisma = new PrismaClient();
@@ -58,5 +59,9 @@ router.delete("/messages/delete", delete_message);
 //friendship routes
 router.post("/friendships/send_request", send_friendship_req);
 router.put("/friendships/accept_request", accept_friendship_req);
+router.get(
+  "/friendships/get_pending_friendships",
+  get_incoming_pending_friendship,
+);
 
 export default router;
