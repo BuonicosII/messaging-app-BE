@@ -95,7 +95,7 @@ export const get_user_conversations = [
   passport.authenticate("jwt", { session: false }),
   asyncHandler(async (req, res, next) => {
     try {
-      const conversation = await prisma.$queryRaw`
+      const conversations = await prisma.$queryRaw`
         select 
         q."conversationId", 
         q."last_updated", 
@@ -115,7 +115,7 @@ export const get_user_conversations = [
         left join "_ConversationToUser" ctu2 on ctu2."A" = q."conversationId" and q."name" is null and ctu2."B" <> ${req.user.id}
         left join "User" u on u."id" = ctu2."B"
         order by q.last_updated DESC`;
-      res.status(200).json(conversation);
+      res.status(200).json(conversations);
     } catch (err) {
       return next(err);
     }
@@ -124,15 +124,6 @@ export const get_user_conversations = [
 
 export const get_conversation_with_messages = [
   passport.authenticate("jwt", { session: false }),
-  /*
-  body("id")
-    .notEmpty()
-    .withMessage("conversation_id required")
-    .isString()
-    .withMessage("Id must be a string")
-    .trim()
-    .escape(),
-  */
   asyncHandler(async (req, res, next) => {
     try {
       const conversation = await prisma.conversation.findUnique({

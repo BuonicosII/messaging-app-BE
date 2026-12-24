@@ -43,7 +43,7 @@ export const create_message_post = [
             },
           },
         });
-        res.status(200).json(message);
+        res.status(200).json("Message created");
       } catch (err) {
         next(err);
       }
@@ -96,7 +96,7 @@ export const update_message_put = [
               content: req.body.content,
             },
           });
-          res.status(200).json(updatedMessage);
+          res.status(200).json("Message updated");
         }
       } catch (err) {
         next(err);
@@ -136,7 +136,7 @@ export const delete_message = [
               id: req.body.message_id,
             },
           });
-          res.status(200).json(deletedMessage);
+          res.status(200).json("Message deleted");
         }
       } catch (err) {
         next(err);

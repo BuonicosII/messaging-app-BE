@@ -53,7 +53,7 @@ export const send_friendship_req = [
               status: "pending",
             },
           });
-          res.status(200).json(friendship_request);
+          res.status(200).json("Friendship request sent");
         }
       } catch (err) {
         return next(err);
@@ -96,7 +96,7 @@ export const accept_friendship_req = [
               status: "active",
             },
           });
-          res.status(200).json(updatedFriendship);
+          res.status(200).json("Friendship accepted");
         }
       } catch (err) {
         return next(err);

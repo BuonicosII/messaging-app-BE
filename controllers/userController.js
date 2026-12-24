@@ -46,7 +46,7 @@ export const sign_up_post = [
                 password: hashedPassword,
               },
             });
-            res.status(200).json(user);
+            res.status(200).json("User created");
           } catch (err) {
             return next(err);
           }
@@ -103,7 +103,7 @@ export const update_username = [
             username: req.body.username,
           },
         });
-        res.status(200).json(updatedUsername);
+        res.status(200).json("Username updated");
       } catch (err) {
         next(err);
       }
@@ -167,7 +167,7 @@ export const update_avatar = [
           },
         });
 
-        res.status(200).json(updatedAvatar);
+        res.status(200).json("Avatar updated");
       } catch (err) {
         next(err);
       }
@@ -213,7 +213,7 @@ export const update_password = [
                 password: hashedPassword,
               },
             });
-            res.status(200).json(user);
+            res.status(200).json("Password updated");
           } catch (err) {
             return next(err);
           }
